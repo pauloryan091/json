@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tarefas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #ffd700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #ffd700;
+    }
+    .container {
+      background: #222;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px #000;
+      width: 100%;
+      max-width: 400px;
+    }
+    input {
+      width: 70%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      outline: none;
+      margin-right: 5px;
+    }
+    button {
+      background: #ffd700;
+      color: #000;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+    li {
+      background: #333;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .msg {
+      margin-top: 10px;
+      text-align: center;
+      color: #0f0;
+      font-weight: bold;
+    }
+    .btn-edit {
+      background: #00bfff;
+      color: white;
+      margin-right: 5px;
+    }
+    .btn-delete {
+      background: #ff4d4d;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tarefas</h1>
+  <div class="container">
+    <input type="text" id="itemInput" placeholder="Digite uma tarefa...">
+    <button onclick="adicionarItem()">Adicionar</button>
+    <p class="msg" id="mensagem"></p>
+    <ul id="lista"></ul>
+  </div>
+
+  <script>
+    let tarefas = []; // nome atualizado
+
+    //localStorage
+    function carregarLocalStorage() {
+      const dados = localStorage.getItem('tarefas');
+      if (dados) {
+        tarefas = JSON.parse(dados);
+        listarItens();
+      }
+    }
+
+    //Salva tarefas no localStorage
+    function salvarLocalStorage() {
+      localStorage.setItem('tarefas', JSON.stringify(tarefas));
+    }
+
+    //Mostra mensagens 
+    function mostrarMensagem(texto, cor = '#0f0') {
+      const msg = document.getElementById('mensagem');
+      msg.textContent = texto;
+      msg.style.color = cor;
+      setTimeout(() => msg.textContent = '', 2000);
+    }
+
+    //Adiciona tarefa
+    function adicionarItem() {
+      const input = document.getElementById('itemInput');
+      const valor = input.value.trim();
+
+      if (valor === '') {
+        mostrarMensagem('❌ Digite uma tarefa válida!', '#ff4d4d');
+        return;
+      }
+
+      if (tarefas.includes(valor)) {
+        mostrarMensagem('⚠️ Tarefa duplicada!', '#ffcc00');
+        return;
+      }
+
+      tarefas.push(valor);
+      salvarLocalStorage();
+      listarItens();
+      input.value = '';
+      mostrarMensagem('✅ Tarefa adicionada!');
+    }
+
+  
+    function listarItens() {
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+
+      tarefas.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          ${item}
+          <div>
+            <button class="btn-edit" onclick="editarItem(${index})">Editar</button>
+            <button class="btn-delete" onclick="removerItem(${index})">Excluir</button>
+          </div>
+        `;
+        lista.appendChild(li);
+      });
+    }
+
+
+    function removerItem(index) {
+      tarefas.splice(index, 1);
+      salvarLocalStorage();
+      listarItens();
+      mostrarMensagem('🗑️ Tarefa removida!');
+    }
+
+    //Edita
+    function editarItem(index) {
+      const novoValor = prompt('Editar tarefa:', tarefas[index]);
+      if (novoValor && novoValor.trim() !== '') {
+        tarefas[index] = novoValor.trim();
+        salvarLocalStorage();
+        listarItens();
+        mostrarMensagem('✏️ Tarefa editada!');
+      }
+    }
+
+    //Carrega as tarefas assim que a página é aberta
+    carregarLocalStorage();
+  </script>
+</body>
+</html>
